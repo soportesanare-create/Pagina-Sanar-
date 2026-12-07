@@ -16,29 +16,206 @@ document.addEventListener("DOMContentLoaded", () => { try {
   }
 
   
-  // Modal: Representantes
-  const repsModal = document.getElementById("repsModal");
-  const repsCloseBtn = document.getElementById("repsModalClose");
-  const repsBackdrop = repsModal ? repsModal.querySelector("[data-reps-close]") : null;
+  // Modal: Equipo Sanaré
+  const equipoModal = document.getElementById("equipoModal");
+  const equipoModalBody = document.getElementById("equipoModalBody");
+  const equipoModalProgress = document.getElementById("equipoModalProgress");
+  const equipoCloseBtn = document.getElementById("equipoModalClose");
+  const equipoFooterCloseBtn = document.getElementById("equipoModalFooterClose");
+  const equipoAgendaBtn = document.getElementById("equipoModalAgendaBtn");
+  const equipoBackdrop = equipoModal ? equipoModal.querySelector("[data-equipo-close]") : null;
+  const equipoFilterPills = equipoModal ? Array.from(equipoModal.querySelectorAll("[data-equipo-filter]")) : [];
+  const equipoSections = equipoModal ? Array.from(equipoModal.querySelectorAll("[data-equipo-group]")) : [];
+  const equipoCards = equipoModal ? Array.from(equipoModal.querySelectorAll(".equipo-card")) : [];
+  let equipoLastFocus = null;
+  let equipoCardObserver = null;
 
-  function openRepsModal() {
-    if (!repsModal) return;
-    repsModal.classList.add("open");
-    repsModal.setAttribute("aria-hidden", "false");
+  function revealVisibleEquipoCards() {
+    const visibleCards = equipoCards.filter((card) => {
+      const sec = card.closest("[data-equipo-group]");
+      return sec && !sec.classList.contains("is-hidden");
+    });
+
+    equipoCards.forEach((card) => {
+      card.classList.remove("is-card-visible");
+      card.style.transitionDelay = "0ms";
+    });
+
+    if (equipoCardObserver) {
+      equipoCardObserver.disconnect();
+    }
+
+    const revealInViewNow = () => {
+      const rootRect = equipoModalBody ? equipoModalBody.getBoundingClientRect() : null;
+      let immediateIdx = 0;
+      const pendingObserve = [];
+
+      visibleCards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        const inViewport = !rootRect || rect.top < rootRect.bottom + 120;
+        if (inViewport) {
+          const delay = Math.min(immediateIdx * 60, 360);
+          immediateIdx += 1;
+          card.style.transitionDelay = `${delay}ms`;
+          card.classList.add("is-card-visible");
+        } else {
+          pendingObserve.push(card);
+        }
+      });
+
+      if ("IntersectionObserver" in window && equipoModalBody && pendingObserve.length > 0) {
+        let scrollBatchIdx = 0;
+        equipoCardObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const card = entry.target;
+                const delay = Math.min(scrollBatchIdx * 55, 280);
+                scrollBatchIdx += 1;
+                card.style.transitionDelay = `${delay}ms`;
+                card.classList.add("is-card-visible");
+                equipoCardObserver.unobserve(card);
+              }
+            });
+          },
+          { root: equipoModalBody, threshold: 0.05, rootMargin: "0px 0px 80px 0px" }
+        );
+        pendingObserve.forEach((card) => equipoCardObserver.observe(card));
+      } else {
+        pendingObserve.forEach((card, idx) => {
+          card.style.transitionDelay = `${Math.min((immediateIdx + idx) * 45, 420)}ms`;
+          card.classList.add("is-card-visible");
+        });
+      }
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(revealInViewNow);
+    });
+  }
+
+  function applyEquipoFilter(filterKey) {
+    equipoFilterPills.forEach((pill) => {
+      const active = pill.getAttribute("data-equipo-filter") === filterKey;
+      pill.classList.toggle("is-active", active);
+      pill.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    equipoSections.forEach((section) => {
+      const group = section.getAttribute("data-equipo-group");
+      const show = filterKey === "all" || group === filterKey;
+      section.classList.toggle("is-hidden", !show);
+    });
+
+    if (equipoModalBody) {
+      equipoModalBody.scrollTop = 0;
+    }
+    if (equipoModalProgress) {
+      equipoModalProgress.style.width = "0%";
+    }
+
+    revealVisibleEquipoCards();
+  }
+
+  function openEquipoModal() {
+    if (!equipoModal) return;
+    equipoLastFocus = document.activeElement;
+    equipoModal.classList.add("open");
+    equipoModal.setAttribute("aria-hidden", "false");
     body.classList.add("modal-open");
-  }
-  function closeRepsModal() {
-    if (!repsModal) return;
-    repsModal.classList.remove("open");
-    repsModal.setAttribute("aria-hidden", "true");
-    body.classList.remove("modal-open");
+    applyEquipoFilter("all");
+    if (equipoCloseBtn) {
+      setTimeout(() => equipoCloseBtn.focus(), 80);
+    }
   }
 
-  if (repsCloseBtn) repsCloseBtn.addEventListener("click", closeRepsModal);
-  if (repsBackdrop) repsBackdrop.addEventListener("click", closeRepsModal);
+  function closeEquipoModal() {
+    if (!equipoModal) return;
+    equipoModal.classList.remove("open");
+    equipoModal.setAttribute("aria-hidden", "true");
+    body.classList.remove("modal-open");
+    if (equipoLastFocus && typeof equipoLastFocus.focus === "function") {
+      equipoLastFocus.focus();
+    }
+    equipoLastFocus = null;
+  }
+
+  if (equipoCloseBtn) equipoCloseBtn.addEventListener("click", closeEquipoModal);
+  if (equipoFooterCloseBtn) equipoFooterCloseBtn.addEventListener("click", closeEquipoModal);
+  if (equipoBackdrop) equipoBackdrop.addEventListener("click", closeEquipoModal);
+
+  equipoFilterPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const filterKey = pill.getAttribute("data-equipo-filter") || "all";
+      applyEquipoFilter(filterKey);
+    });
+  });
+
+  if (equipoModalBody) {
+    equipoModalBody.addEventListener("scroll", () => {
+      if (equipoModalProgress) {
+        const maxScroll = equipoModalBody.scrollHeight - equipoModalBody.clientHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (equipoModalBody.scrollTop / maxScroll) * 100)) : 0;
+        equipoModalProgress.style.width = `${pct}%`;
+      }
+      // Garantiza que ninguna tarjeta quede oculta incluso en saltos rápidos de scroll
+      const rootRect = equipoModalBody.getBoundingClientRect();
+      let idx = 0;
+      equipoCards.forEach((card) => {
+        if (card.classList.contains("is-card-visible")) return;
+        const sec = card.closest("[data-equipo-group]");
+        if (!sec || sec.classList.contains("is-hidden")) return;
+        const rect = card.getBoundingClientRect();
+        if (rect.top <= rootRect.bottom + 120) {
+          card.style.transitionDelay = `${Math.min(idx * 45, 220)}ms`;
+          idx += 1;
+          card.classList.add("is-card-visible");
+          if (equipoCardObserver) equipoCardObserver.unobserve(card);
+        }
+      });
+    }, { passive: true });
+  }
+
+  if (equipoAgendaBtn) {
+    equipoAgendaBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const agendaSection = document.getElementById("equipoAgendaSection");
+      if (agendaSection && equipoModalBody) {
+        agendaSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        closeEquipoModal();
+        const contactoEl = document.getElementById("contacto");
+        if (contactoEl) {
+          const headerOffset = 80;
+          const offsetTop = contactoEl.getBoundingClientRect().top + window.scrollY - headerOffset;
+          setTimeout(() => {
+            window.scrollTo({ top: offsetTop, behavior: "smooth" });
+          }, 180);
+        }
+      }
+    });
+  }
+
+  // Formulario embebido dentro del modal Equipo Sanaré
+  const equipoBtnEnviar = document.getElementById("equipoBtnEnviar");
+  const equipoContactForm = document.getElementById("equipoContactForm");
+  if (equipoBtnEnviar && equipoContactForm) {
+    equipoBtnEnviar.addEventListener("click", () => {
+      const nombre = document.getElementById("equipoNombre");
+      const telefono = document.getElementById("equipoTelefono");
+      const correo = document.getElementById("equipoCorreo");
+      if (!nombre?.value || !telefono?.value || !correo?.value) {
+        showToast("Por favor completa los campos obligatorios.");
+        return;
+      }
+      equipoContactForm.reset();
+      showToast("¡Gracias! Un coordinador Sanaré se pondrá en contacto contigo.");
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && repsModal && repsModal.classList.contains("open")) {
-      closeRepsModal();
+    if (e.key === "Escape" && equipoModal && equipoModal.classList.contains("open")) {
+      closeEquipoModal();
     }
   });
 
@@ -47,10 +224,10 @@ document.addEventListener("DOMContentLoaded", () => { try {
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (e) => {
       const targetId = link.getAttribute("href");
-      if (targetId === "#representantes") {
+      if (targetId === "#equipo-sanare" || targetId === "#representantes") {
         e.preventDefault();
         body.classList.remove("nav-open");
-        openRepsModal();
+        openEquipoModal();
         return;
       }
 
@@ -116,11 +293,91 @@ document.addEventListener("DOMContentLoaded", () => { try {
           }
         });
       },
-      { threshold: 0.18 }
+      { threshold: 0.14 }
     );
     revealElements.forEach((el) => revealObserver.observe(el));
   } else {
     revealElements.forEach((el) => el.classList.add("reveal-visible"));
+  }
+
+  // Transiciones editoriales de página (Scroll progress, header y stagger tipo Webflow)
+  const scrollProgressEl = document.getElementById("sanareScrollProgress");
+  const siteHeaderEl = document.querySelector(".site-header");
+  const updateScrollChrome = () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    if (scrollProgressEl) {
+      scrollProgressEl.style.width = `${progress}%`;
+    }
+    if (siteHeaderEl) {
+      siteHeaderEl.classList.toggle("is-scrolled", window.scrollY > 24);
+    }
+  };
+  window.addEventListener("scroll", updateScrollChrome, { passive: true });
+  updateScrollChrome();
+
+  // Stagger automático para tarjetas, líneas de tiempo y listas
+  const staggerGroups = [
+    ".feature-grid .feature-card",
+    ".sedes-layout .sede-card",
+    ".alianza-items .alianza-item",
+    ".contact-panel.secondary .secondary-card",
+    ".timeline li",
+    ".socios-grid .socio-item",
+    ".section-header"
+  ];
+  const staggerTargets = document.querySelectorAll(staggerGroups.join(", "));
+  if ("IntersectionObserver" in window && staggerTargets.length > 0) {
+    staggerTargets.forEach((el) => {
+      if (!el.classList.contains("reveal")) {
+        el.classList.add("sanare-stagger-item");
+      }
+    });
+    const staggerObserver = new IntersectionObserver(
+      (entries) => {
+        let localIdx = 0;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const target = entry.target;
+            const delayMs = Math.min(localIdx * 75, 360);
+            localIdx += 1;
+            target.style.transitionDelay = `${delayMs}ms`;
+            requestAnimationFrame(() => {
+              target.classList.add("is-in");
+            });
+            setTimeout(() => {
+              target.style.transitionDelay = "0ms";
+            }, delayMs + 750);
+            staggerObserver.unobserve(target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".sanare-stagger-item").forEach((el) => staggerObserver.observe(el));
+  }
+
+  // Parallax sutil con GSAP ScrollTrigger si está disponible
+  if (window.gsap && window.ScrollTrigger) {
+    try {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.gsap.utils.toArray(".hero-floating-card, .app-blob-bg").forEach((el) => {
+        window.gsap.fromTo(
+          el,
+          { y: 14 },
+          {
+            y: -14,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.7
+            }
+          }
+        );
+      });
+    } catch (_) {}
   }
 
   // Filtro de tratamientos
