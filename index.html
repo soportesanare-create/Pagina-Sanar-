@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -112,109 +112,8 @@
 }
 
 
-/* ===== Sección Representantes (embed) ===== */
-.reps-embed iframe{
-  width: 100%;
-  height: 760px;
-  border: 0;
-  display: block;
-}
-@media (max-width: 768px){
-  .reps-embed iframe{
-    height: 880px;
-  }
-}
-
-
-/* ===== Modal (Representantes) ===== */
+/* ===== Modal Equipo Sanaré (estilos base complementados en styles_v2.css) ===== */
 body.modal-open { overflow: hidden; }
-
-.modal{
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .18s ease, visibility .18s ease;
-}
-.modal.open{
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-.modal-backdrop{
-  position: absolute;
-  inset: 0;
-  background: rgba(2,6,23,.55);
-  backdrop-filter: blur(2px);
-}
-.modal-dialog{
-  position: relative;
-  width: min(1120px, 96vw);
-  height: min(78vh, 780px);
-  background: #fff;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid rgba(15,23,42,.08);
-  box-shadow: 0 28px 70px rgba(2,6,23,.35);
-  display: flex;
-  flex-direction: column;
-}
-.modal-header{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap: 16px;
-  padding: 18px 18px 12px;
-  background: linear-gradient(180deg, rgba(245, 232, 229, .95), rgba(255,255,255,.92));
-  border-bottom: 1px solid rgba(15,23,42,.06);
-}
-.modal-title .eyebrow{ margin: 0 0 6px; }
-.modal-title h3{
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.2;
-}
-.modal-close{
-  appearance:none;
-  border:0;
-  background: rgba(15,23,42,.06);
-  color: #0f172a;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-}
-.modal-close:hover{ background: rgba(15,23,42,.10); }
-.modal-body{
-  flex: 1;
-  padding: 0;
-  background: #fff;
-}
-.modal-body iframe{
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-.modal-footer{
-  padding: 12px 18px 16px;
-  background: #fff;
-  border-top: 1px solid rgba(15,23,42,.06);
-  display: flex;
-  justify-content: flex-end;
-}
-@media (max-width: 640px){
-  .modal{ padding: 14px; }
-  .modal-dialog{ height: min(84vh, 820px); border-radius: 18px; }
-  .modal-title h3{ font-size: 18px; }
-}
 </style>
 
 
@@ -239,6 +138,7 @@ body.modal-open { overflow: hidden; }
   </script>
 </head>
 <body>
+  <div class="sanare-scroll-progress" id="sanareScrollProgress" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container header-inner">
       <a href="#inicio" class="brand">
@@ -246,10 +146,7 @@ body.modal-open { overflow: hidden; }
       </a>
       <nav class="nav" id="mainNav">
         <a href="#pacientes">Pacientes</a>
-        <a href="#medicos">Médicos</a>
-        <a href="#tratamientos">Tratamientos</a>
-        <a href="#experiencia">Experiencia</a>
-        <a href="#representantes">Representantes</a>
+        <a href="#equipo-sanare" id="navEquipoSanare" aria-haspopup="dialog" aria-controls="equipoModal">Equipo Sanaré</a>
         <a href="#sedes">Sedes</a>
         <a href="#contacto">Contacto</a>
       </nav>
@@ -404,6 +301,22 @@ body.modal-open { overflow: hidden; }
       </div>
     </section>
 
+    <!-- EKG Living Divider -->
+    <div class="sanare-ekg-divider reveal" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" fill="none">
+        <path class="sanare-ekg-line" d="M0 18 H510 L535 18 L548 6 L562 30 L576 3 L590 27 L602 18 H690 L1200 18" stroke="url(#ekgPageGrad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="ekgPageGrad1" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(247,138,122,0)"/>
+            <stop offset="38%" stop-color="rgba(247,138,122,0.55)"/>
+            <stop offset="50%" stop-color="#f78a7a"/>
+            <stop offset="62%" stop-color="#58c2b8"/>
+            <stop offset="100%" stop-color="rgba(88,194,184,0)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
     <!-- PACIENTES -->
     <section class="section section-split" id="pacientes">
       <div class="container split-grid">
@@ -481,6 +394,22 @@ body.modal-open { overflow: hidden; }
         </div>
       </div>
     </section>
+
+    <!-- EKG Living Divider -->
+    <div class="sanare-ekg-divider reveal" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" fill="none">
+        <path class="sanare-ekg-line" d="M0 18 H510 L535 18 L548 6 L562 30 L576 3 L590 27 L602 18 H690 L1200 18" stroke="url(#ekgPageGrad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="ekgPageGrad2" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(88,194,184,0)"/>
+            <stop offset="38%" stop-color="rgba(88,194,184,0.55)"/>
+            <stop offset="50%" stop-color="#1d3b53"/>
+            <stop offset="62%" stop-color="#f78a7a"/>
+            <stop offset="100%" stop-color="rgba(247,138,122,0)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
 
     <!-- EXPERIENCIA -->
     <section class="section section-alt" id="experiencia">
@@ -981,6 +910,22 @@ body.modal-open { overflow: hidden; }
       </div>
     </section>
 
+    <!-- EKG Living Divider -->
+    <div class="sanare-ekg-divider reveal" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" fill="none">
+        <path class="sanare-ekg-line" d="M0 18 H510 L535 18 L548 6 L562 30 L576 3 L590 27 L602 18 H690 L1200 18" stroke="url(#ekgPageGrad3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="ekgPageGrad3" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(247,138,122,0)"/>
+            <stop offset="38%" stop-color="#f78a7a"/>
+            <stop offset="50%" stop-color="#58c2b8"/>
+            <stop offset="62%" stop-color="#1d3b53"/>
+            <stop offset="100%" stop-color="rgba(29,59,83,0)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
     <!-- CONTACTO -->
     <section class="section contact" id="contacto">
       <div class="container contact-grid">
@@ -1100,6 +1045,7 @@ body.modal-open { overflow: hidden; }
           <li><a href="#pacientes">Pacientes</a></li>
           <li><a href="#medicos">Médicos</a></li>
           <li><a href="#tratamientos">Tratamientos</a></li>
+          <li><a href="#equipo-sanare">Equipo Sanaré</a></li>
           <li><a href="#sedes">Sedes</a></li>
           <li><a href="#contacto">Contacto</a></li>
         </ul>
@@ -1293,31 +1239,416 @@ body.modal-open { overflow: hidden; }
   </div>
 
   
-    <!-- Modal: Representantes (no afecta la visibilidad de módulos) -->
-    <div class="modal" id="repsModal" aria-hidden="true">
-      <div class="modal-backdrop" data-reps-close="true"></div>
-      <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Representantes Sanaré">
-        <div class="modal-header">
-          <div class="modal-title">
-            <span class="eyebrow">Representantes</span>
-            <h3>Conoce a nuestro equipo</h3>
+    <!-- Modal: Equipo Sanaré -->
+    <div class="equipo-modal" id="equipoModal" aria-hidden="true">
+      <div class="equipo-modal-backdrop" data-equipo-close="true"></div>
+      <div class="equipo-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="equipoModalTitle">
+        <div class="equipo-modal-accent-bar" aria-hidden="true"></div>
+        <div class="equipo-modal-progress" id="equipoModalProgress" aria-hidden="true"></div>
+
+        <header class="equipo-modal-header">
+          <div class="equipo-header-brand">
+            <img src="assets/img/logo-sanare.png" alt="Sanaré Clínicas de Infusión" class="equipo-modal-logo" />
+            <span class="equipo-header-divider" aria-hidden="true"></span>
+            <div class="equipo-modal-title-group">
+              <span class="equipo-eyebrow">Equipo Sanaré</span>
+              <h3 id="equipoModalTitle">Especialistas comprometidos con tu bienestar</h3>
+            </div>
           </div>
-          <button class="modal-close" id="repsModalClose" aria-label="Cerrar">×</button>
+          <button class="equipo-modal-close" id="equipoModalClose" type="button" aria-label="Cerrar ventana de Equipo Sanaré">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="equipo-filter-bar" role="tablist" aria-label="Categorías del Equipo Sanaré">
+          <div class="equipo-filter-pills">
+            <button type="button" class="equipo-filter-pill is-active" data-equipo-filter="all" role="tab" aria-selected="true">
+              Todos <span class="equipo-count">16</span>
+            </button>
+            <button type="button" class="equipo-filter-pill" data-equipo-filter="lideres" role="tab" aria-selected="false">
+              Líderes Oncólogos <span class="equipo-count">4</span>
+            </button>
+            <button type="button" class="equipo-filter-pill" data-equipo-filter="sala" role="tab" aria-selected="false">
+              Médicos de Sala <span class="equipo-count">3</span>
+            </button>
+            <button type="button" class="equipo-filter-pill" data-equipo-filter="enfermeras" role="tab" aria-selected="false">
+              Enfermeras Oncológicas <span class="equipo-count">3</span>
+            </button>
+            <button type="button" class="equipo-filter-pill" data-equipo-filter="board" role="tab" aria-selected="false">
+              Board de especialidades médicas <span class="equipo-count">3</span>
+            </button>
+            <button type="button" class="equipo-filter-pill" data-equipo-filter="comerciales" role="tab" aria-selected="false">
+              Nuestros Líderes Comerciales <span class="equipo-count">3</span>
+            </button>
+          </div>
+          <div class="equipo-ekg-badge" aria-hidden="true">
+            <svg class="equipo-ekg-svg" viewBox="0 0 120 28" fill="none">
+              <path class="ekg-path" d="M2 15 H28 L34 6 L41 24 L48 3 L55 21 L61 15 H118" stroke="url(#sanareEkgGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="sanareEkgGrad" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f78a7a"/>
+                  <stop offset="55%" stop-color="#58c2b8"/>
+                  <stop offset="100%" stop-color="#1d3b53"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
         </div>
-        <div class="modal-body">
-          <iframe
-            id="repsModalFrame"
-            src="https://soporteti-desing.github.io/sanare-kam/"
-            title="Representantes Sanaré"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
+
+        <div class="equipo-modal-body" id="equipoModalBody">
+          <div class="equipo-intro-banner">
+            <div class="equipo-intro-copy">
+              <p class="equipo-intro-lead">
+                Cada tratamiento es acompañado por un equipo clínico altamente capacitado, humano y coordinado para cuidar cada detalle de tu salud.
+              </p>
+            </div>
+            <div class="equipo-intro-stats">
+              <div class="equipo-mini-stat">
+                <strong>5</strong>
+                <span>Áreas clínicas</span>
+              </div>
+              <div class="equipo-mini-stat">
+                <strong>16</strong>
+                <span>Especialistas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. LÍDERES ONCÓLOGOS -->
+          <section class="equipo-section" data-equipo-group="lideres" id="grupo-lideres">
+            <div class="equipo-section-head">
+              <div class="equipo-section-title-wrap">
+                <span class="equipo-section-num is-lideres">01</span>
+                <div>
+                  <span class="equipo-section-kicker">Dirección &amp; Liderazgo Clínico</span>
+                  <h4>Líderes Oncólogos</h4>
+                </div>
+              </div>
+              <span class="equipo-section-line is-lideres" aria-hidden="true"></span>
+            </div>
+
+            <div class="equipo-grid">
+              <article class="equipo-card is-featured" data-role="lideres">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dr-efrain-camarin.png" alt="Dr. Efraín Camarín - Oncología Médica Narvarte" decoding="async" />
+                  <span class="equipo-role-badge is-lideres">Médico Líder</span>
+                  <span class="equipo-sede-pill">Narvarte</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dr. Efraín Camarín</h5>
+                  <p class="equipo-card-sub">Oncología Médica · Sede Narvarte</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="lideres">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-leticia-vazquez.jpg" alt="Dra. Leticia Vázquez - Oncología Médica Morelia" decoding="async" />
+                  <span class="equipo-role-badge is-lideres">Médico Líder</span>
+                  <span class="equipo-sede-pill">Morelia</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Leticia Vázquez</h5>
+                  <p class="equipo-card-sub">Oncología Médica · Sede Morelia</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="lideres">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-regina-barragan.jpg" alt="Dra. Regina Barragán - Oncología Médica Santa Fe" decoding="async" />
+                  <span class="equipo-role-badge is-lideres">Médico Líder</span>
+                  <span class="equipo-sede-pill">Santa Fe</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Regina Barragán</h5>
+                  <p class="equipo-card-sub">Oncología Médica · Sede Santa Fe</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="lideres">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-citlali-lopez.jpg" alt="Dra. Citlali López - Oncología Médica Zapopan" decoding="async" />
+                  <span class="equipo-role-badge is-lideres">Médico Líder</span>
+                  <span class="equipo-sede-pill">Zapopan</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Citlali López</h5>
+                  <p class="equipo-card-sub">Oncología Médica · Sede Zapopan</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 2. MÉDICOS DE SALA (sa) -->
+          <section class="equipo-section" data-equipo-group="sala" id="grupo-sala">
+            <div class="equipo-section-head">
+              <div class="equipo-section-title-wrap">
+                <span class="equipo-section-num is-sala">02</span>
+                <div>
+                  <span class="equipo-section-kicker">Acompañamiento en Clínica</span>
+                  <h4>Médicos de Sala</h4>
+                </div>
+              </div>
+              <span class="equipo-section-line is-sala" aria-hidden="true"></span>
+            </div>
+
+            <div class="equipo-grid">
+              <article class="equipo-card" data-role="sala">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-elizabeth-narvarte.jpg" alt="Dra. Elizabeth - Médico de Sala Narvarte" decoding="async" />
+                  <span class="equipo-role-badge is-sala">Médico de Sala</span>
+                  <span class="equipo-sede-pill">Narvarte</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Elizabeth</h5>
+                  <p class="equipo-card-sub">Médico de Sala · Sede Narvarte</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="sala">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-paola-morelia.jpg" alt="Dra. Paola - Médico de Sala Morelia" decoding="async" />
+                  <span class="equipo-role-badge is-sala">Médico de Sala</span>
+                  <span class="equipo-sede-pill">Morelia</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Paola</h5>
+                  <p class="equipo-card-sub">Médico de Sala · Sede Morelia</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="sala">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dr-mariano.jpg" alt="Dr. Mariano - Médico de Sala Santa Fe" decoding="async" />
+                  <span class="equipo-role-badge is-sala">Médico de Sala</span>
+                  <span class="equipo-sede-pill">Santa Fe</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dr. Mariano</h5>
+                  <p class="equipo-card-sub">Médico de Sala · Sede Santa Fe</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 3. ENFERMERAS ONCOLÓGICAS -->
+          <section class="equipo-section" data-equipo-group="enfermeras" id="grupo-enfermeras">
+            <div class="equipo-section-head">
+              <div class="equipo-section-title-wrap">
+                <span class="equipo-section-num is-enfermeras">03</span>
+                <div>
+                  <span class="equipo-section-kicker">Cuidado Certificado &amp; Calidez</span>
+                  <h4>Enfermeras Oncológicas</h4>
+                </div>
+              </div>
+              <span class="equipo-section-line is-enfermeras" aria-hidden="true"></span>
+            </div>
+
+            <div class="equipo-grid">
+              <article class="equipo-card" data-role="enfermeras">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/enf-claudia-narvarte.jpg" alt="Enfermera Claudia - Sede Narvarte" decoding="async" />
+                  <span class="equipo-role-badge is-enfermeras">Enfermería</span>
+                  <span class="equipo-sede-pill">Narvarte</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Enfermera Claudia</h5>
+                  <p class="equipo-card-sub">Enfermería Oncológica · Narvarte</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="enfermeras">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/enf-maritza-morelia.jpg" alt="Enfermera Maritza - Sede Morelia" decoding="async" />
+                  <span class="equipo-role-badge is-enfermeras">Enfermería</span>
+                  <span class="equipo-sede-pill">Morelia</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Enfermera Maritza</h5>
+                  <p class="equipo-card-sub">Enfermería Oncológica · Morelia</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="enfermeras">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/enf-patricia-santafe.jpg" alt="Enfermera Patricia - Sede Santa Fe" decoding="async" />
+                  <span class="equipo-role-badge is-enfermeras">Enfermería</span>
+                  <span class="equipo-sede-pill">Santa Fe</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Enfermera Patricia</h5>
+                  <p class="equipo-card-sub">Enfermería Oncológica · Santa Fe</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 4. BOARD DE ESPECIALIDADES MÉDICAS -->
+          <section class="equipo-section" data-equipo-group="board" id="grupo-board">
+            <div class="equipo-section-head">
+              <div class="equipo-section-title-wrap">
+                <span class="equipo-section-num is-multi">04</span>
+                <div>
+                  <span class="equipo-section-kicker">Especialidades Integradas</span>
+                  <h4>Board de especialidades médicas</h4>
+                </div>
+              </div>
+              <span class="equipo-section-line is-multi" aria-hidden="true"></span>
+            </div>
+
+            <div class="equipo-grid">
+              <article class="equipo-card" data-role="board">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dr-efrain-board.png" alt="Dr. Efraín Camarín - Alta Especialidad en Oncología Molecular" decoding="async" />
+                  <span class="equipo-role-badge is-multi">Oncología Molecular</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dr. Efraín Camarín</h5>
+                  <p class="equipo-card-sub">Alta Especialidad en Oncología Molecular</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="board">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-priscila.jpg" alt="Dra. Priscila - Médico Paliativista" decoding="async" />
+                  <span class="equipo-role-badge is-multi">Paliativista</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Priscila</h5>
+                  <p class="equipo-card-sub">Médico Paliativista</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="board">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dr-david-meza.jpg" alt="Dr. David Meza Barros - Oncología Médica" decoding="async" />
+                  <span class="equipo-role-badge is-multi">Oncología Médica</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dr. David Meza Barros</h5>
+                  <p class="equipo-card-sub">Oncología Médica</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 5. NUESTROS LÍDERES COMERCIALES -->
+          <section class="equipo-section" data-equipo-group="comerciales" id="grupo-comerciales">
+            <div class="equipo-section-head">
+              <div class="equipo-section-title-wrap">
+                <span class="equipo-section-num is-comercial">05</span>
+                <div>
+                  <span class="equipo-section-kicker">Dirección Operativa &amp; Comercial</span>
+                  <h4>Nuestros Líderes Comerciales</h4>
+                </div>
+              </div>
+              <span class="equipo-section-line is-comercial" aria-hidden="true"></span>
+            </div>
+
+            <div class="equipo-grid">
+              <article class="equipo-card" data-role="comerciales">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/lic-imelda-ruiz.jpg" alt="Lic. Imelda Ruiz - Directora Sanaré Santa Fe" decoding="async" />
+                  <span class="equipo-role-badge is-comercial">Dirección</span>
+                  <span class="equipo-sede-pill">Santa Fe</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Lic. Imelda Ruiz</h5>
+                  <p class="equipo-card-sub">Directora Sanaré Santa Fe</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="comerciales">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/dra-silvia-pina-comercial.jpg" alt="Dra. Silvia Piña - Directora Sanaré Tijuana" decoding="async" />
+                  <span class="equipo-role-badge is-comercial">Dirección</span>
+                  <span class="equipo-sede-pill">Tijuana</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Dra. Silvia Piña</h5>
+                  <p class="equipo-card-sub">Directora Sanaré Tijuana</p>
+                </div>
+              </article>
+
+              <article class="equipo-card" data-role="comerciales">
+                <div class="equipo-card-media">
+                  <img src="assets/img/equipo/lic-enrique-munozcano.jpg" alt="Lic. Enrique Muñozcano - Director Sanaré Morelia" decoding="async" />
+                  <span class="equipo-role-badge is-comercial">Dirección</span>
+                  <span class="equipo-sede-pill">Morelia</span>
+                </div>
+                <div class="equipo-card-body">
+                  <h5>Lic. Enrique Muñozcano</h5>
+                  <p class="equipo-card-sub">Director Sanaré Morelia</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 6. AGENDA TU PRIMERA INFUSIÓN -->
+          <section class="equipo-agenda-section" id="equipoAgendaSection" aria-labelledby="equipoAgendaTitle">
+            <div class="equipo-agenda-card">
+              <p class="eyebrow">Contacto</p>
+              <h4 id="equipoAgendaTitle">Agenda tu primera infusión o resuelve tus dudas.</h4>
+              <p class="equipo-agenda-desc">Compártenos tus datos y un coordinador clínico Sanaré te contactará para orientarte y guiarte en el proceso.</p>
+              <form class="contact-form" id="equipoContactForm" onsubmit="return false;">
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="equipoNombre">Nombre completo</label>
+                    <input id="equipoNombre" type="text" class="input" placeholder="Escribe tu nombre" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="equipoTelefono">Teléfono</label>
+                    <input id="equipoTelefono" type="tel" class="input" placeholder="10 dígitos" required />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="equipoCorreo">Correo electrónico</label>
+                    <input id="equipoCorreo" type="email" class="input" placeholder="tucorreo@ejemplo.com" required />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="equipoCiudad">Ciudad</label>
+                    <select id="equipoCiudad" class="select">
+                      <option value="">Selecciona una opción</option>
+                      <option value="cdmx">CDMX (Narvarte / Santa Fe)</option>
+                      <option value="morelia">Morelia</option>
+                      <option value="tijuana">Tijuana</option>
+                      <option value="toluca">Toluca</option>
+                      <option value="zapopan">Zapopan</option>
+                      <option value="otra">Otra ciudad</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="equipoMotivo">¿En qué podemos ayudarte?</label>
+                  <textarea id="equipoMotivo" class="textarea" rows="3" placeholder="Ej. Primera quimioterapia, dudas sobre aseguradora, etc."></textarea>
+                </div>
+                <button type="button" class="btn btn-primary btn-block" id="equipoBtnEnviar">
+                  Enviar solicitud
+                </button>
+                <p class="form-footnote">
+                  Al enviar tus datos aceptas ser contactado por el equipo Sanaré. No compartimos tu información con terceros sin tu consentimiento.
+                </p>
+              </form>
+            </div>
+          </section>
         </div>
-        <div class="modal-footer">
-          <a class="btn btn-ghost" href="https://soporteti-desing.github.io/sanare-kam/" target="_blank" rel="noopener">
-            Ver en pantalla completa
-          </a>
-        </div>
+
+        <footer class="equipo-modal-footer">
+          <div class="equipo-footer-note">
+            <img src="assets/img/logo-sanare.png" alt="Sanaré" class="equipo-footer-logo" />
+            <span>Clínicas de Infusión de Alta Especialidad</span>
+          </div>
+          <div class="equipo-footer-actions">
+            <a href="#contacto" class="btn btn-primary" id="equipoModalAgendaBtn">
+              Agenda tu infusión
+            </a>
+            <button type="button" class="btn btn-ghost" id="equipoModalFooterClose">
+              Cerrar
+            </button>
+          </div>
+        </footer>
       </div>
     </div>
 
