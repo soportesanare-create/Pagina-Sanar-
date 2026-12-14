@@ -15,6 +15,87 @@ document.addEventListener("DOMContentLoaded", () => { try {
     });
   }
 
+  // Reproducción automática de videos en móvil (iOS/Android/WebViews)
+  const autoplayVideos = Array.from(document.querySelectorAll("video[autoplay]"));
+  if (autoplayVideos.length > 0) {
+    const ensureVideoProps = (video) => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.loop = true;
+      video.controls = false;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+    };
+
+    const tryPlayVideo = (video) => {
+      ensureVideoProps(video);
+      if (!video.paused) return Promise.resolve();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        return playPromise.catch(() => {});
+      }
+      return Promise.resolve();
+    };
+
+    const tryPlayAllVideos = () => {
+      autoplayVideos.forEach((video) => {
+        tryPlayVideo(video);
+      });
+    };
+
+    autoplayVideos.forEach((video) => {
+      ensureVideoProps(video);
+      video.addEventListener("loadedmetadata", () => tryPlayVideo(video), { passive: true });
+      video.addEventListener("canplay", () => tryPlayVideo(video), { passive: true });
+    });
+
+    // Intento inmediato al cargar la página
+    tryPlayAllVideos();
+
+    // Reintentar cuando el video entre o se acerque al viewport (útil tras .reveal o en scroll móvil)
+    if ("IntersectionObserver" in window) {
+      const videoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const video = entry.target;
+              if (video.preload === "metadata" && video.readyState < 2) {
+                video.preload = "auto";
+              }
+              tryPlayVideo(video);
+            }
+          });
+        },
+        { rootMargin: "450px 0px", threshold: 0.01 }
+      );
+      autoplayVideos.forEach((video) => videoObserver.observe(video));
+    }
+
+    // Reanudar si el usuario vuelve a la pestaña o usa navegación atrás/adelante
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        tryPlayAllVideos();
+      }
+    });
+    window.addEventListener("pageshow", tryPlayAllVideos, { passive: true });
+
+    // Respaldo para modo de bajo consumo en iOS/Android: reproduce en la primera interacción táctil/clic
+    const unlockOnFirstGesture = () => {
+      tryPlayAllVideos();
+      const allPlaying = autoplayVideos.every((v) => !v.paused);
+      if (allPlaying) {
+        document.removeEventListener("touchstart", unlockOnFirstGesture, true);
+        document.removeEventListener("pointerdown", unlockOnFirstGesture, true);
+        document.removeEventListener("click", unlockOnFirstGesture, true);
+      }
+    };
+    document.addEventListener("touchstart", unlockOnFirstGesture, { passive: true, capture: true });
+    document.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true, capture: true });
+    document.addEventListener("click", unlockOnFirstGesture, { passive: true, capture: true });
+  }
+
   
   // Modal: Equipo Sanaré
   const equipoModal = document.getElementById("equipoModal");
