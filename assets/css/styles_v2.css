@@ -44,6 +44,15 @@ video {
   display: block;
 }
 
+video[autoplay]:not([controls])::-webkit-media-controls-panel,
+video[autoplay]:not([controls])::-webkit-media-controls-play-button,
+video[autoplay]:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -1498,7 +1507,7 @@ body.modal-open {
 .sede-map-wrap{
   position: relative;
   border-radius: 1.1rem;
-  overflow: hidden;
+  overflow: visible;
   background: transparent;
 }
 
@@ -1506,6 +1515,7 @@ body.modal-open {
   width: 100%;
   height: auto;
   display: block;
+  border-radius: 1.1rem;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -1589,6 +1599,25 @@ position: absolute;
 .sede-pin:focus-visible .tip{
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Pin de Tijuana: centrado exacto sobre la esquina NO de Baja California y tooltip sin recorte lateral */
+.sede-pin[data-sede="tijuana"]{
+  transform: translate(-50%, -39%);
+}
+
+.sede-pin[data-sede="tijuana"] .tip{
+  left: 0;
+  transform: translateX(0) translateY(6px);
+}
+
+.sede-pin[data-sede="tijuana"]:hover .tip,
+.sede-pin[data-sede="tijuana"]:focus-visible .tip{
+  transform: translateX(0) translateY(0);
+}
+
+.sede-pin[data-sede="tijuana"] .tip::after{
+  left: 18px;
 }
 
 @media (max-width: 520px){
